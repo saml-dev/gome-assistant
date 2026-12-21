@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/url"
+	"path"
 	"sync"
 	"sync/atomic"
 
@@ -59,7 +60,7 @@ func NewConn(
 ) (*Conn, error) {
 	// Shallow copy the URL to avoid modifying the original
 	urlWebsockets := *baseURL
-	urlWebsockets.Path = "/api/websocket"
+	urlWebsockets.Path = path.Join(urlWebsockets.Path, "websocket")
 	if baseURL.Scheme == "http" {
 		urlWebsockets.Scheme = "ws"
 	}
