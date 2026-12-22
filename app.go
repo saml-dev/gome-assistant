@@ -72,6 +72,7 @@ type App struct {
 	run atomic.Pointer[runCancellation]
 
 	baseURL          *url.URL
+	websocketURL     string
 	authToken        string
 	homeZoneEntityID string
 
@@ -151,6 +152,7 @@ func NewApp(ctx context.Context, request appconfig.NewAppRequest) (*App, error) 
 
 	app := App{
 		baseURL:          baseURL,
+		websocketURL:     websocket.GuessWebsocketURL(baseURL),
 		authToken:        request.HAAuthToken,
 		homeZoneEntityID: request.HomeZoneEntityID,
 		httpClient:       httpClient,
@@ -403,7 +405,7 @@ func (app *App) Start(ctx context.Context) (returnErr error) {
 	slog.Info("Starting", "entity listeners", len(app.entityListeners))
 	slog.Info("Starting", "event listeners", len(app.eventListeners))
 
-	conn, err := websocket.NewConn(runCtx, app.baseURL, app.authToken)
+	conn, err := websocket.NewConnFromURL(runCtx, app.websocketURL, app.authToken)
 	if err != nil {
 		if runErr := runCtx.Err(); runErr != nil {
 			return runErr
