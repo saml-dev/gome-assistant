@@ -1,5 +1,10 @@
 package appconfig
 
+// NewAppRequest contains the stripped-down configuration needed to
+// instantiated an `App` in most situations.
+//
+// For full control over the `App` configuration, see `Config` and
+// `NewAppFromConfig()`.
 type NewAppRequest struct {
 	// Required
 	// URL is the base URL of the Home Assistant instance. Its path is

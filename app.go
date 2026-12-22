@@ -121,10 +121,43 @@ type timeRange struct {
 	end   time.Time
 }
 
-// Alias for backwards compatibility:
-type NewAppRequest = appconfig.NewAppRequest
+// NewAppFromConfig validates `config` and returns an inert
+// application that you can use to register schedules and listeners.
+func NewAppFromConfig(ctx context.Context, config appconfig.Config) (*App, error) {
+	if config.RESTBaseURL == "" ||
+		config.WebsocketURL == "" ||
+		config.HAAuthToken == "" {
+		slog.Error(
+			"RESTBaseURL, WebsocketURL, and HAAuthToken " +
+				"are required arguments to NewAppFromConfig",
+		)
+		return nil, ErrInvalidArgs
+	}
 
-// NewApp validates its configuration and returns an inert application that
+	// Set default home zone if not provided
+	if config.HomeZoneEntityID == "" {
+		config.HomeZoneEntityID = "zone.home"
+	}
+
+	httpClient := http.NewHttpClient(config.RESTBaseURL, config.HAAuthToken)
+	state := newState(httpClient)
+
+	app := App{
+		websocketURL:     config.WebsocketURL,
+		authToken:        config.HAAuthToken,
+		homeZoneEntityID: config.HomeZoneEntityID,
+		httpClient:       httpClient,
+		state:            state,
+		entityListeners:  map[string][]*EntityListener{},
+		eventListeners:   map[string][]*EventListener{},
+	}
+
+	app.service = newService(&app)
+
+	return &app, nil
+}
+
+// NewApp validates `request` and returns an inert application that
 // you can use to register schedules and listeners.
 func NewApp(ctx context.Context, request appconfig.NewAppRequest) (*App, error) {
 	if ctx == nil || request.URL == "" || request.HAAuthToken == "" {
@@ -146,24 +179,14 @@ func NewApp(ctx context.Context, request appconfig.NewAppRequest) (*App, error) 
 		return nil, ErrInvalidArgs
 	}
 
-	restBaseURL := guessRESTBaseURL(baseURL)
-
-	httpClient := http.NewHttpClient(restBaseURL, request.HAAuthToken)
-	state := newState(httpClient)
-
-	app := App{
-		websocketURL:     websocket.GuessWebsocketURL(baseURL),
-		authToken:        request.HAAuthToken,
-		homeZoneEntityID: request.HomeZoneEntityID,
-		httpClient:       httpClient,
-		state:            state,
-		entityListeners:  map[string][]*EntityListener{},
-		eventListeners:   map[string][]*EventListener{},
+	config := appconfig.Config{
+		RESTBaseURL:      guessRESTBaseURL(baseURL),
+		WebsocketURL:     websocket.GuessWebsocketURL(baseURL),
+		HAAuthToken:      request.HAAuthToken,
+		HomeZoneEntityID: request.HomeZoneEntityID,
 	}
 
-	app.service = newService(&app)
-
-	return &app, nil
+	return NewAppFromConfig(ctx, config)
 }
 
 // guessRESTBaseURL guesses the Home Assistant REST API base URL based
