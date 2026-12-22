@@ -54,6 +54,25 @@ func (conn *Conn) readMessage() ([]byte, error) {
 	return msg, nil
 }
 
+// NewConnFromURL creates and returns a new websocket connection to
+// the specified `websocketURL` and authenticates with the provided
+// `authToken`. `websocketURL` will typically look like
+// `ws://<host>:<port>/api/websocket`, or
+// `wss://<host>:<port>/api/websocket` for a secure connection.
+func NewConnFromURL(
+	ctx context.Context, websocketURL string, authToken string,
+) (*Conn, error) {
+	// Init websocket connection
+	dialer := websocket.DefaultDialer
+	gConn, _, err := dialer.DialContext(ctx, websocketURL, nil)
+	if err != nil {
+		slog.Error("Failed to connect to websocket. Check URI\n", "url", websocketURL)
+		return nil, err
+	}
+
+	return newConn(ctx, gConn, authToken)
+}
+
 func NewConn(
 	ctx context.Context, baseURL *url.URL, authToken string,
 ) (*Conn, error) {
@@ -67,15 +86,7 @@ func NewConn(
 		urlWebsockets.Scheme = "wss"
 	}
 
-	// Init websocket connection
-	dialer := websocket.DefaultDialer
-	gConn, _, err := dialer.DialContext(ctx, urlWebsockets.String(), nil)
-	if err != nil {
-		slog.Error("Failed to connect to websocket. Check URI\n", "url", urlWebsockets)
-		return nil, err
-	}
-
-	return newConn(ctx, gConn, authToken)
+	return NewConnFromURL(ctx, urlWebsockets.String(), authToken)
 }
 
 // newConn completes authentication on an already-established websocket. Keeping
