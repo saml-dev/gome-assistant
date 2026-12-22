@@ -73,20 +73,34 @@ func NewConnFromURL(
 	return newConn(ctx, gConn, authToken)
 }
 
+// GuessWebsocketURL guesses the websocket URL based on the base URL
+// of the Home Assistant instance. `baseURL.Path` is ignored and
+// `baseURL.Scheme` is changed to "ws" or "wss". This approach doesn't
+// always give the correct answer.
+func GuessWebsocketURL(baseURL *url.URL) string {
+	// Shallow copy the URL to avoid modifying the original
+	websocketURL := *baseURL
+	websocketURL.Path = "/api/websocket"
+	if baseURL.Scheme == "http" {
+		websocketURL.Scheme = "ws"
+	}
+	if baseURL.Scheme == "https" {
+		websocketURL.Scheme = "wss"
+	}
+
+	return websocketURL.String()
+}
+
+// NewConn creates and returns a new websocket connection to the Home
+// Assistant instance at `baseURL` and authenticates with the provided
+// `authToken`. The websocket URL is guessed from `baseURL` using
+// `GuessWebsocketURL()`. This approach doesn't always give the
+// correct answer; it is more reliable to call `NewConnFromURL()`
+// directly, with the correct websocket URL.
 func NewConn(
 	ctx context.Context, baseURL *url.URL, authToken string,
 ) (*Conn, error) {
-	// Shallow copy the URL to avoid modifying the original
-	urlWebsockets := *baseURL
-	urlWebsockets.Path = "/api/websocket"
-	if baseURL.Scheme == "http" {
-		urlWebsockets.Scheme = "ws"
-	}
-	if baseURL.Scheme == "https" {
-		urlWebsockets.Scheme = "wss"
-	}
-
-	return NewConnFromURL(ctx, urlWebsockets.String(), authToken)
+	return NewConnFromURL(ctx, GuessWebsocketURL(baseURL), authToken)
 }
 
 // newConn completes authentication on an already-established websocket. Keeping
