@@ -10,7 +10,6 @@ import (
 	"errors"
 	"io"
 	"net/http"
-	"net/url"
 	"strings"
 )
 
@@ -19,31 +18,11 @@ type HttpClient struct {
 	token string
 }
 
-func NewHttpClient(baseURL *url.URL, token string) *HttpClient {
-	restBaseURL := GuessRESTBaseURL(baseURL)
-
+func NewHttpClient(restBaseURL string, token string) *HttpClient {
 	return &HttpClient{
 		url:   restBaseURL,
 		token: token,
 	}
-}
-
-// GuessRESTBaseURL guesses the Home Assistant REST API base URL based
-// on the base URL of the Home Assistant instance. `baseURL.Path` is
-// ignored, and `baseURL.Scheme` is changed to "http" or "https" based
-// on its passed value. This approach doesn't always give the correct
-// answer; it is more reliable to provide the correct REST API base
-// URL directly.
-func GuessRESTBaseURL(baseURL *url.URL) string {
-	u := *baseURL
-	u.Path = "/api"
-	if u.Scheme == "ws" {
-		u.Scheme = "http"
-	}
-	if u.Scheme == "wss" {
-		u.Scheme = "https"
-	}
-	return u.String()
 }
 
 func (c *HttpClient) GetState(entityID string) ([]byte, error) {
