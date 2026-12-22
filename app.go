@@ -71,7 +71,6 @@ type App struct {
 	ctx context.Context
 	run atomic.Pointer[runCancellation]
 
-	baseURL          *url.URL
 	websocketURL     string
 	authToken        string
 	homeZoneEntityID string
@@ -151,7 +150,6 @@ func NewApp(ctx context.Context, request appconfig.NewAppRequest) (*App, error) 
 	state := newState(httpClient)
 
 	app := App{
-		baseURL:          baseURL,
 		websocketURL:     websocket.GuessWebsocketURL(baseURL),
 		authToken:        request.HAAuthToken,
 		homeZoneEntityID: request.HomeZoneEntityID,

@@ -26,7 +26,6 @@ func TestNewAppDoesNotPerformNetworkIO(t *testing.T) {
 	require.NotNil(t, app)
 	require.Nil(t, app.conn)
 	require.Equal(t, int32(0), requests.Load())
-	require.Equal(t, server.URL, app.baseURL.String())
 	require.Equal(t, "token", app.authToken)
 	require.Equal(t, "zone.home", app.homeZoneEntityID)
 }
