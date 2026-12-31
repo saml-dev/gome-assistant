@@ -66,7 +66,7 @@ func TestNewAppRejectsInvalidArguments(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			app, err := NewApp(context.Background(), tt.request)
-			require.ErrorIs(t, err, ErrInvalidArgs)
+			require.ErrorIs(t, err, appconfig.ErrInvalidConfig)
 			require.Nil(t, app)
 		})
 	}

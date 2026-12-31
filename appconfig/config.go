@@ -1,5 +1,11 @@
 package appconfig
 
+import (
+	"errors"
+)
+
+var ErrInvalidConfig = errors.New("invalid configuration settings")
+
 // Config contains the configuration that is necessary to instantiate
 // an `App` directly. An instance of this type can be passed to
 // `NewAppFromConfig()` to instantiate an `App`.
