@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"saml.dev/gome-assistant/appconfig"
 )
 
 func TestGoTrackedRejectsWorkAfterCancellation(t *testing.T) {
@@ -20,7 +21,7 @@ func TestGoTrackedRejectsWorkAfterCancellation(t *testing.T) {
 }
 
 func TestStartBindsSessionContextForWorkerAdmission(t *testing.T) {
-	app, err := NewApp(context.Background(), NewAppRequest{
+	app, err := NewApp(context.Background(), appconfig.NewAppRequest{
 		URL:         "http://127.0.0.1:1",
 		HAAuthToken: "token",
 	})

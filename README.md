@@ -109,13 +109,14 @@ import (
 	"syscall"
 
 	ga "saml.dev/gome-assistant"
+	"saml.dev/gome-assistant/appconfig"
 )
 
 ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 defer stop()
 
 // replace with the URL of your Home Assistant installation
-app, err := ga.NewApp(ctx, ga.NewAppRequest{
+app, err := ga.NewApp(ctx, appconfig.NewAppRequest{
 	URL:              "http://192.168.1.123:8123",
 	HAAuthToken:      os.Getenv("HA_AUTH_TOKEN"),
 	HomeZoneEntityID: "zone.home",

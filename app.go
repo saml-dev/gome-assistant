@@ -13,6 +13,7 @@ import (
 	"github.com/golang-module/carbon"
 	sunriseLib "github.com/nathan-osman/go-sunrise"
 
+	"saml.dev/gome-assistant/appconfig"
 	"saml.dev/gome-assistant/internal"
 	"saml.dev/gome-assistant/internal/http"
 	"saml.dev/gome-assistant/internal/metrics"
@@ -120,25 +121,12 @@ type timeRange struct {
 	end   time.Time
 }
 
-type NewAppRequest struct {
-	// Required
-	URL string
-
-	// Required
-	// Auth token generated in Home Assistant. Used
-	// to connect to the Websocket API.
-	HAAuthToken string
-
-	// Required
-	// EntityID of the zone representing your home e.g. "zone.home".
-	// Used to pull latitude/longitude from Home Assistant
-	// to calculate sunset/sunrise times.
-	HomeZoneEntityID string
-}
+// Alias for backwards compatibility:
+type NewAppRequest = appconfig.NewAppRequest
 
 // NewApp validates its configuration and returns an inert application that
 // you can use to register schedules and listeners.
-func NewApp(ctx context.Context, request NewAppRequest) (*App, error) {
+func NewApp(ctx context.Context, request appconfig.NewAppRequest) (*App, error) {
 	if ctx == nil || request.URL == "" || request.HAAuthToken == "" {
 		slog.Error("URL and HAAuthToken are required arguments in NewAppRequest")
 		return nil, ErrInvalidArgs

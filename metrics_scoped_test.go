@@ -12,6 +12,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"saml.dev/gome-assistant/appconfig"
 	"saml.dev/gome-assistant/internal/metrics"
 	"saml.dev/gome-assistant/internal/services"
 )
@@ -31,7 +32,10 @@ func TestScopedStateEqualsRecordsOneGetOperation(t *testing.T) {
 	}))
 	t.Cleanup(server.Close)
 
-	app, err := NewApp(context.Background(), NewAppRequest{URL: server.URL, HAAuthToken: "token"})
+	app, err := NewApp(
+		context.Background(),
+		appconfig.NewAppRequest{URL: server.URL, HAAuthToken: "token"},
+	)
 	require.NoError(t, err)
 	recorder := openScopedTestRecorder(t)
 	app.metricsOrigin.Store(&metricsSession{recorder: recorder, sessionID: "session"})

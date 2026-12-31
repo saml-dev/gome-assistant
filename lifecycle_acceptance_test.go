@@ -11,6 +11,7 @@ import (
 
 	"github.com/gorilla/websocket"
 	"github.com/stretchr/testify/require"
+	"saml.dev/gome-assistant/appconfig"
 )
 
 func TestNewAppDoesNotMakeNetworkRequests(t *testing.T) {
@@ -20,7 +21,7 @@ func TestNewAppDoesNotMakeNetworkRequests(t *testing.T) {
 	}))
 	defer server.Close()
 
-	app, err := NewApp(context.Background(), NewAppRequest{
+	app, err := NewApp(context.Background(), appconfig.NewAppRequest{
 		URL:         server.URL,
 		HAAuthToken: "token",
 	})

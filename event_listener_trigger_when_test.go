@@ -9,6 +9,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"saml.dev/gome-assistant/appconfig"
 	"saml.dev/gome-assistant/internal/metrics"
 	"saml.dev/gome-assistant/websocket"
 )
@@ -88,7 +89,7 @@ func TestEventListenerTriggerWhenTruePreservesMetricsBehavior(t *testing.T) {
 }
 
 func TestEventListenerTriggerWhenAcceptsSubscribedEventWithoutMetrics(t *testing.T) {
-	app, err := NewApp(context.Background(), NewAppRequest{
+	app, err := NewApp(context.Background(), appconfig.NewAppRequest{
 		URL:         "http://127.0.0.1:1",
 		HAAuthToken: "token",
 	})

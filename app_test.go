@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"saml.dev/gome-assistant/appconfig"
 )
 
 func TestNewAppDoesNotPerformNetworkIO(t *testing.T) {
@@ -17,7 +18,7 @@ func TestNewAppDoesNotPerformNetworkIO(t *testing.T) {
 	}))
 	defer server.Close()
 
-	app, err := NewApp(context.Background(), NewAppRequest{
+	app, err := NewApp(context.Background(), appconfig.NewAppRequest{
 		URL:         server.URL,
 		HAAuthToken: "token",
 	})
@@ -33,30 +34,30 @@ func TestNewAppDoesNotPerformNetworkIO(t *testing.T) {
 func TestNewAppRejectsInvalidArguments(t *testing.T) {
 	tests := []struct {
 		name    string
-		request NewAppRequest
+		request appconfig.NewAppRequest
 	}{
 		{
 			name: "missing URL",
-			request: NewAppRequest{
+			request: appconfig.NewAppRequest{
 				HAAuthToken: "token",
 			},
 		},
 		{
 			name: "missing token",
-			request: NewAppRequest{
+			request: appconfig.NewAppRequest{
 				URL: "http://example.com",
 			},
 		},
 		{
 			name: "malformed URL",
-			request: NewAppRequest{
+			request: appconfig.NewAppRequest{
 				URL:         "://",
 				HAAuthToken: "token",
 			},
 		},
 		{
 			name: "unsupported URL scheme",
-			request: NewAppRequest{
+			request: appconfig.NewAppRequest{
 				URL:         "ws://example.com",
 				HAAuthToken: "token",
 			},

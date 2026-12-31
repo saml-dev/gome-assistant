@@ -11,6 +11,7 @@ import (
 
 	"github.com/gorilla/websocket"
 	"github.com/stretchr/testify/require"
+	"saml.dev/gome-assistant/appconfig"
 )
 
 func TestStartCancellationCancelsStalledHomeZoneRequest(t *testing.T) {
@@ -64,7 +65,7 @@ func TestStartCancellationCancelsStalledHomeZoneRequest(t *testing.T) {
 			}))
 			t.Cleanup(server.Close)
 
-			app, err := NewApp(context.Background(), NewAppRequest{
+			app, err := NewApp(context.Background(), appconfig.NewAppRequest{
 				URL:         server.URL,
 				HAAuthToken: "token",
 			})
@@ -164,7 +165,7 @@ func TestStartCancellationCancelsStalledRunOnStartupStateRequest(t *testing.T) {
 			}))
 			t.Cleanup(server.Close)
 
-			app, err := NewApp(context.Background(), NewAppRequest{
+			app, err := NewApp(context.Background(), appconfig.NewAppRequest{
 				URL:         server.URL,
 				HAAuthToken: "token",
 			})
