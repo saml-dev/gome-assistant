@@ -239,19 +239,19 @@ func main() {
 
 	absConfigPath, err := filepath.Abs(*configFile)
 	if err != nil {
-		fmt.Printf("Error resolving config path: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Error resolving config path: %v\n", err)
 		os.Exit(1)
 	}
 
 	configBytes, err := os.ReadFile(absConfigPath)
 	if err != nil {
-		fmt.Printf("Error reading config file: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Error reading config file: %v\n", err)
 		os.Exit(1)
 	}
 
 	var config Config
 	if err := yaml.Unmarshal(configBytes, &config); err != nil {
-		fmt.Printf("Error parsing config file: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Error parsing config file: %v\n", err)
 		os.Exit(1)
 	}
 
@@ -260,14 +260,14 @@ func main() {
 	}
 
 	if config.URL == "" || config.HAAuthToken == "" {
-		fmt.Println("Error: url and ha_auth_token are required in config")
+		fmt.Fprintln(os.Stderr, "Error: url and ha_auth_token are required in config")
 		os.Exit(1)
 	}
 
 	if err := generate(ctx, config); err != nil {
-		fmt.Printf("Error generating entities: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Error generating entities: %v\n", err)
 		os.Exit(1)
 	}
 
-	fmt.Println("Generated entities/entities.go")
+	fmt.Fprintln(os.Stderr, "Generated entities/entities.go")
 }
