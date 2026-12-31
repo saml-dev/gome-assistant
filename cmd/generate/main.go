@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"text/template"
 	"time"
@@ -138,30 +139,17 @@ func generate(ctx context.Context, config Config) error {
 
 		domain := parts[0]
 
-		// Filter domains based on include/exclude lists
+		// Filter domains based on include/exclude lists.
+
 		if len(config.IncludeDomains) > 0 {
-			// If include list is specified, only process listed domains
-			found := false
-			for _, includeDomain := range config.IncludeDomains {
-				if domain == includeDomain {
-					found = true
-					break
-				}
-			}
-			if !found {
+			// Include list is specified; only process listed domains:
+			if !slices.Contains(config.IncludeDomains, domain) {
 				continue
 			}
 		} else {
-			// If only exclude list is specified, skip excluded domains
-			excluded := false
-			for _, excludeDomain := range config.ExcludeDomains {
-				if domain == excludeDomain {
-					println("skipping excluded domain:", domain)
-					excluded = true
-					break
-				}
-			}
-			if excluded {
+			// Only exclude list is specified; skip excluded domains:
+			if slices.Contains(config.ExcludeDomains, domain) {
+				println("skipping excluded domain:", domain)
 				continue
 			}
 		}
