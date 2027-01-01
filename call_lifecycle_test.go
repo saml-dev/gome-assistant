@@ -11,11 +11,12 @@ import (
 
 	"github.com/gorilla/websocket"
 	"github.com/stretchr/testify/require"
+	"saml.dev/gome-assistant/appconfig"
 	"saml.dev/gome-assistant/internal/services"
 )
 
 func TestCallCanceledBeforeSend(t *testing.T) {
-	app, err := NewApp(context.Background(), NewAppRequest{
+	app, err := NewApp(context.Background(), appconfig.NewAppRequest{
 		URL:         "http://127.0.0.1:1",
 		HAAuthToken: "token",
 	})

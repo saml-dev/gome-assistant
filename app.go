@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"net/url"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -13,6 +12,7 @@ import (
 	"github.com/golang-module/carbon"
 	sunriseLib "github.com/nathan-osman/go-sunrise"
 
+	"saml.dev/gome-assistant/appconfig"
 	"saml.dev/gome-assistant/internal"
 	"saml.dev/gome-assistant/internal/http"
 	"saml.dev/gome-assistant/internal/metrics"
@@ -70,7 +70,7 @@ type App struct {
 	ctx context.Context
 	run atomic.Pointer[runCancellation]
 
-	baseURL          *url.URL
+	websocketURL     string
 	authToken        string
 	homeZoneEntityID string
 
@@ -120,51 +120,31 @@ type timeRange struct {
 	end   time.Time
 }
 
-type NewAppRequest struct {
-	// Required
-	URL string
-
-	// Required
-	// Auth token generated in Home Assistant. Used
-	// to connect to the Websocket API.
-	HAAuthToken string
-
-	// Required
-	// EntityID of the zone representing your home e.g. "zone.home".
-	// Used to pull latitude/longitude from Home Assistant
-	// to calculate sunset/sunrise times.
-	HomeZoneEntityID string
-}
-
-// NewApp validates its configuration and returns an inert application that
-// you can use to register schedules and listeners.
-func NewApp(ctx context.Context, request NewAppRequest) (*App, error) {
-	if ctx == nil || request.URL == "" || request.HAAuthToken == "" {
-		slog.Error("URL and HAAuthToken are required arguments in NewAppRequest")
+// NewAppFromConfig validates `config` and returns an inert
+// application that you can use to register schedules and listeners.
+func NewAppFromConfig(ctx context.Context, config appconfig.Config) (*App, error) {
+	if config.RESTBaseURL == "" ||
+		config.WebsocketURL == "" ||
+		config.HAAuthToken == "" {
+		slog.Error(
+			"RESTBaseURL, WebsocketURL, and HAAuthToken " +
+				"are required arguments to NewAppFromConfig",
+		)
 		return nil, ErrInvalidArgs
 	}
 
 	// Set default home zone if not provided
-	if request.HomeZoneEntityID == "" {
-		request.HomeZoneEntityID = "zone.home"
+	if config.HomeZoneEntityID == "" {
+		config.HomeZoneEntityID = "zone.home"
 	}
 
-	baseURL, err := url.Parse(request.URL)
-	if err != nil {
-		return nil, ErrInvalidArgs
-	}
-
-	if (baseURL.Scheme != "http" && baseURL.Scheme != "https") || baseURL.Host == "" {
-		return nil, ErrInvalidArgs
-	}
-
-	httpClient := http.NewHttpClient(baseURL, request.HAAuthToken)
+	httpClient := http.NewHttpClient(config.RESTBaseURL, config.HAAuthToken)
 	state := newState(httpClient)
 
 	app := App{
-		baseURL:          baseURL,
-		authToken:        request.HAAuthToken,
-		homeZoneEntityID: request.HomeZoneEntityID,
+		websocketURL:     config.WebsocketURL,
+		authToken:        config.HAAuthToken,
+		homeZoneEntityID: config.HomeZoneEntityID,
 		httpClient:       httpClient,
 		state:            state,
 		entityListeners:  map[string][]*EntityListener{},
@@ -174,6 +154,17 @@ func NewApp(ctx context.Context, request NewAppRequest) (*App, error) {
 	app.service = newService(&app)
 
 	return &app, nil
+}
+
+// NewApp validates `request` and returns an inert application that
+// you can use to register schedules and listeners.
+func NewApp(ctx context.Context, request appconfig.NewAppRequest) (*App, error) {
+	config, err := request.GuessConfig()
+	if err != nil {
+		return nil, err
+	}
+
+	return NewAppFromConfig(ctx, config)
 }
 
 // Cleanup permanently closes the app and asks the current Start call to stop.
@@ -415,7 +406,7 @@ func (app *App) Start(ctx context.Context) (returnErr error) {
 	slog.Info("Starting", "entity listeners", len(app.entityListeners))
 	slog.Info("Starting", "event listeners", len(app.eventListeners))
 
-	conn, err := websocket.NewConn(runCtx, app.baseURL, app.authToken)
+	conn, err := websocket.NewConnFromURL(runCtx, app.websocketURL, app.authToken)
 	if err != nil {
 		if runErr := runCtx.Err(); runErr != nil {
 			return runErr

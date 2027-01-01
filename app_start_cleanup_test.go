@@ -14,6 +14,7 @@ import (
 
 	"github.com/gorilla/websocket"
 	"github.com/stretchr/testify/require"
+	"saml.dev/gome-assistant/appconfig"
 )
 
 func newFakeHA(t *testing.T, stateStatus int) (*httptest.Server, <-chan struct{}, <-chan struct{}) {
@@ -78,13 +79,13 @@ func newFakeHA(t *testing.T, stateStatus int) (*httptest.Server, <-chan struct{}
 
 func fakeApp(t *testing.T, serverURL string) *App {
 	t.Helper()
-	app, err := NewApp(context.Background(), NewAppRequest{URL: serverURL, HAAuthToken: "token"})
+	app, err := NewApp(context.Background(), appconfig.NewAppRequest{URL: serverURL, HAAuthToken: "token"})
 	require.NoError(t, err)
 	return app
 }
 
 func TestStartAfterPriorCleanupReturnsErrAppClosed(t *testing.T) {
-	app, err := NewApp(context.Background(), NewAppRequest{
+	app, err := NewApp(context.Background(), appconfig.NewAppRequest{
 		URL:         "http://127.0.0.1:1",
 		HAAuthToken: "token",
 	})
@@ -138,7 +139,7 @@ func TestRunOnStartupRunsOncePerSequentialStartSessions(t *testing.T) {
 }
 
 func TestSolarScheduleInitializationIsDeferredUntilHomeZoneLoad(t *testing.T) {
-	app, err := NewApp(context.Background(), NewAppRequest{
+	app, err := NewApp(context.Background(), appconfig.NewAppRequest{
 		URL:         "http://127.0.0.1:1",
 		HAAuthToken: "token",
 	})

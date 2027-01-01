@@ -13,6 +13,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 	ga "saml.dev/gome-assistant"
+	"saml.dev/gome-assistant/appconfig"
 )
 
 type Config struct {
@@ -103,7 +104,7 @@ func generate(ctx context.Context, config Config) error {
 
 	app, err := ga.NewApp(
 		ctx,
-		ga.NewAppRequest{
+		appconfig.NewAppRequest{
 			URL:              config.URL,
 			HAAuthToken:      config.HAAuthToken,
 			HomeZoneEntityID: config.HomeZoneEntityID,

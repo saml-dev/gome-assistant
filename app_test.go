@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"saml.dev/gome-assistant/appconfig"
 )
 
 func TestNewAppDoesNotPerformNetworkIO(t *testing.T) {
@@ -17,7 +18,7 @@ func TestNewAppDoesNotPerformNetworkIO(t *testing.T) {
 	}))
 	defer server.Close()
 
-	app, err := NewApp(context.Background(), NewAppRequest{
+	app, err := NewApp(context.Background(), appconfig.NewAppRequest{
 		URL:         server.URL,
 		HAAuthToken: "token",
 	})
@@ -25,7 +26,6 @@ func TestNewAppDoesNotPerformNetworkIO(t *testing.T) {
 	require.NotNil(t, app)
 	require.Nil(t, app.conn)
 	require.Equal(t, int32(0), requests.Load())
-	require.Equal(t, server.URL, app.baseURL.String())
 	require.Equal(t, "token", app.authToken)
 	require.Equal(t, "zone.home", app.homeZoneEntityID)
 }
@@ -33,30 +33,30 @@ func TestNewAppDoesNotPerformNetworkIO(t *testing.T) {
 func TestNewAppRejectsInvalidArguments(t *testing.T) {
 	tests := []struct {
 		name    string
-		request NewAppRequest
+		request appconfig.NewAppRequest
 	}{
 		{
 			name: "missing URL",
-			request: NewAppRequest{
+			request: appconfig.NewAppRequest{
 				HAAuthToken: "token",
 			},
 		},
 		{
 			name: "missing token",
-			request: NewAppRequest{
+			request: appconfig.NewAppRequest{
 				URL: "http://example.com",
 			},
 		},
 		{
 			name: "malformed URL",
-			request: NewAppRequest{
+			request: appconfig.NewAppRequest{
 				URL:         "://",
 				HAAuthToken: "token",
 			},
 		},
 		{
 			name: "unsupported URL scheme",
-			request: NewAppRequest{
+			request: appconfig.NewAppRequest{
 				URL:         "ws://example.com",
 				HAAuthToken: "token",
 			},
@@ -66,7 +66,7 @@ func TestNewAppRejectsInvalidArguments(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			app, err := NewApp(context.Background(), tt.request)
-			require.ErrorIs(t, err, ErrInvalidArgs)
+			require.ErrorIs(t, err, appconfig.ErrInvalidConfig)
 			require.Nil(t, app)
 		})
 	}

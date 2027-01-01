@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	"saml.dev/gome-assistant/appconfig"
 	"saml.dev/gome-assistant/cmd/example/entities" // Optional import generated entities
 
 	ga "saml.dev/gome-assistant"
@@ -23,7 +24,7 @@ func main() {
 
 	app, err := ga.NewApp(
 		ctx,
-		ga.NewAppRequest{
+		appconfig.NewAppRequest{
 			URL:              "http://192.168.86.67:8123", // Replace with your Home Assistant URL
 			HAAuthToken:      os.Getenv("HA_AUTH_TOKEN"),
 			HomeZoneEntityID: "zone.home",
