@@ -3,6 +3,7 @@ package metricsui
 import (
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -120,10 +121,8 @@ func (query automationQuery) url(path string) string {
 
 func allowed(value string, values ...string) string {
 	value = strings.TrimSpace(strings.ToLower(value))
-	for _, candidate := range values {
-		if value == candidate {
-			return value
-		}
+	if slices.Contains(values, value) {
+		return value
 	}
 	return ""
 }
