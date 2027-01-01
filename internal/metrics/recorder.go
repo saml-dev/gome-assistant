@@ -562,10 +562,7 @@ func (recorder *Recorder) shutdown(request closeRequest) error {
 	}
 
 	for len(events) > 0 {
-		count := recorder.options.batchSize
-		if count > len(events) {
-			count = len(events)
-		}
+		count := min(recorder.options.batchSize, len(events))
 		batch := events[:count]
 		events = events[count:]
 		if err := recorder.commitBatch(ctx, batch); err != nil {

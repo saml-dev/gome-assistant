@@ -68,7 +68,7 @@ type BaseServiceRequest struct {
 	Domain      string `json:"domain"`
 	Service     string `json:"service"`
 	ServiceData any    `json:"service_data,omitempty"`
-	Target      Target `json:"target,omitempty"`
+	Target      Target `json:"target,omitzero"`
 }
 
 type Target struct {

@@ -1,6 +1,6 @@
 module saml.dev/gome-assistant
 
-go 1.25.0
+go 1.27
 
 require (
 	github.com/golang-module/carbon v1.7.1

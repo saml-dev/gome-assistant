@@ -126,10 +126,10 @@ func TestConnRunLifecycleObservationsAreRaceSafe(t *testing.T) {
 	const observers = 16
 	var waitGroup sync.WaitGroup
 	waitGroup.Add(observers)
-	for i := 0; i < observers; i++ {
+	for range observers {
 		go func() {
 			defer waitGroup.Done()
-			for j := 0; j < 1000; j++ {
+			for range 1000 {
 				_ = conn.Done()
 				_ = conn.Err()
 			}

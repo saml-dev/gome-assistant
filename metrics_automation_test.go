@@ -153,7 +153,7 @@ func requireSkippedAutomation(t *testing.T, recorder *metrics.Recorder, key, rea
 // websocketMessage keeps malformed-message setup focused on the public shape
 // consumed by callEventListeners.
 func websocketMessage(messageType string) websocket.Message {
-	return websocket.Message{BaseMessage: websocket.BaseMessage{Type: messageType}}
+	return websocket.Message{Type: messageType}
 }
 
 func TestEvaluationScopedObjectsRemainAttributedAfterCallbackReturn(t *testing.T) {

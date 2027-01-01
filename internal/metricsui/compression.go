@@ -135,7 +135,7 @@ func acceptedQuality(fields []string, wanted string, defaultQuality float64) flo
 	explicit, explicitQuality := false, float64(0)
 	wildcard, wildcardQuality := false, float64(0)
 	for _, field := range fields {
-		for _, item := range strings.Split(field, ",") {
+		for item := range strings.SplitSeq(field, ",") {
 			parts := strings.Split(item, ";")
 			coding := strings.ToLower(strings.TrimSpace(parts[0]))
 			if coding == "" {
@@ -175,7 +175,7 @@ func acceptedQuality(fields []string, wanted string, defaultQuality float64) flo
 
 func addVary(header http.Header, value string) {
 	for _, field := range header.Values("Vary") {
-		for _, existing := range strings.Split(field, ",") {
+		for existing := range strings.SplitSeq(field, ",") {
 			if strings.EqualFold(strings.TrimSpace(existing), value) {
 				return
 			}
@@ -196,7 +196,7 @@ func compressibleContentType(value string) bool {
 
 func headerContainsDirective(header http.Header, name, directive string) bool {
 	for _, field := range header.Values(name) {
-		for _, value := range strings.Split(field, ",") {
+		for value := range strings.SplitSeq(field, ",") {
 			if strings.EqualFold(strings.TrimSpace(strings.SplitN(value, "=", 2)[0]), directive) {
 				return true
 			}

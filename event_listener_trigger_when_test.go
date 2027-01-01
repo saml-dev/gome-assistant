@@ -107,8 +107,8 @@ func TestEventListenerTriggerWhenAcceptsSubscribedEventWithoutMetrics(t *testing
 	app.RegisterEventListeners(listener)
 
 	app.callEventListeners("accepted_event", websocket.Message{
-		BaseMessage: websocket.BaseMessage{Type: "event"},
-		Raw:         raw,
+		Type: "event",
+		Raw:  raw,
 	})
 
 	require.Equal(t, EventData{Type: "accepted_event", RawEventJSON: raw}, requireEventListenerData(t, called))

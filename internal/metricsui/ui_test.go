@@ -180,7 +180,7 @@ func TestActivityRowsHaveStableScanColumnsAndGroupedResult(t *testing.T) {
 func TestMetricsUIUsesFlatSquaredVisualLanguage(t *testing.T) {
 	summary := renderActivitySummary(activityModel{})
 	filters := renderActivityFilters(activityQuery{})
-	automation := renderAutomation(automationRow{Automation: Automation{Key: "daily.one", Type: "daily"}}, false)
+	automation := renderAutomation(automationRow{Key: "daily.one", Type: "daily"}, false)
 
 	for _, want := range []string{
 		`class="summary-actions"`,
@@ -212,7 +212,7 @@ func TestMetricsUIUsesFlatSquaredVisualLanguage(t *testing.T) {
 
 func TestAutomationCatalogScrollRegionIsAccessible(t *testing.T) {
 	rendered := renderAutomationsContent(automationsModel{
-		Rows: []automationRow{{Automation: Automation{Key: "daily.one", Type: "daily"}}},
+		Rows: []automationRow{{Key: "daily.one", Type: "daily"}},
 	})
 	for _, want := range []string{
 		`class="catalog-table-wrap" role="region" aria-label="Automation catalog" aria-describedby="catalog-scroll-hint" tabindex="0"`,
@@ -385,7 +385,7 @@ func TestAutomationCatalogSortIsCaseInsensitive(t *testing.T) {
 
 func TestRenderAutomationUsesEmDashForMissingMilestones(t *testing.T) {
 	rendered := renderAutomationsContent(automationsModel{
-		Rows: []automationRow{{Automation: Automation{Key: "never.run", Type: "event", TriggerSummary: "startup"}}},
+		Rows: []automationRow{{Key: "never.run", Type: "event", TriggerSummary: "startup"}},
 	})
 	if !strings.Contains(rendered, `<td>startup</td><td class="automation-time">—</td><td class="automation-time">—</td><td class="automation-time">—</td>`) {
 		t.Fatalf("missing automation times do not render as em dashes: %s", rendered)
@@ -422,7 +422,7 @@ func TestTimestampsUseCompactFallbackAndFullLocalizedHoverText(t *testing.T) {
 	}
 
 	automations := renderAutomationsContent(automationsModel{
-		Rows: []automationRow{{Automation: Automation{Key: "timed", Type: "daily", NextDue: value}, LastTriggered: value, LastCompleted: value}},
+		Rows: []automationRow{{Key: "timed", Type: "daily", NextDue: value, LastTriggered: value, LastCompleted: value}},
 	})
 	if got := strings.Count(automations, `class="automation-time"`); got != 6 {
 		t.Fatalf("automation timestamp class count = %d, want 6: %s", got, automations)
@@ -457,7 +457,7 @@ func TestAutomationCatalogMatchesActivityRowChrome(t *testing.T) {
 
 func TestAutomationKeyColumnDoesNotWrap(t *testing.T) {
 	rendered := renderAutomationsContent(automationsModel{
-		Rows: []automationRow{{Automation: Automation{Key: "a long automation key", Type: "event"}}},
+		Rows: []automationRow{{Key: "a long automation key", Type: "event"}},
 	})
 	for _, want := range []string{
 		`<th scope="col" class="automation-key">Key</th>`,
@@ -513,7 +513,7 @@ func TestUnterminatedEvaluationIsOnlyRunningForCurrentActiveSession(t *testing.T
 
 func TestHasOlderRequiresOneHundredAndFirstLogicalRows(t *testing.T) {
 	recorder, handler := newTestUI(t, Snapshot{}, nil)
-	for index := 0; index < activityPageSize; index++ {
+	for index := range activityPageSize {
 		id := fmt.Sprintf("evaluation-%03d", index)
 		if !recorder.Record(metrics.Event{Type: metrics.EventAutomationTriggered, SessionID: "finished", AutomationKey: id, EvaluationID: id, Payload: metrics.AutomationTriggeredPayload{Trigger: metrics.Trigger{Kind: "daily"}}}) {
 			t.Fatalf("Record(%s) was not admitted", id)
@@ -610,8 +610,7 @@ func TestSSEInvalidatesOnlyAfterCommittedRecord(t *testing.T) {
 	server := httptest.NewServer(WithCompression(handler))
 	defer server.Close()
 
-	requestContext, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	requestContext := t.Context()
 	request, err := http.NewRequestWithContext(requestContext, http.MethodGet, server.URL+"/events", nil)
 	if err != nil {
 		t.Fatal(err)
