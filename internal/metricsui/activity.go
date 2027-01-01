@@ -172,10 +172,7 @@ func summarizeEvaluation(summary metrics.EvaluationSummary, definitions map[stri
 		}
 	}
 	if row.Outcome == "running" || row.Outcome == "waiting" {
-		row.Duration = now.Sub(row.OccurredAt)
-		if row.Duration < 0 {
-			row.Duration = 0
-		}
+		row.Duration = max(now.Sub(row.OccurredAt), 0)
 	}
 	return row
 }
