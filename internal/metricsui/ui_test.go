@@ -513,7 +513,7 @@ func TestUnterminatedEvaluationIsOnlyRunningForCurrentActiveSession(t *testing.T
 
 func TestHasOlderRequiresOneHundredAndFirstLogicalRows(t *testing.T) {
 	recorder, handler := newTestUI(t, Snapshot{}, nil)
-	for index := 0; index < activityPageSize; index++ {
+	for index := range activityPageSize {
 		id := fmt.Sprintf("evaluation-%03d", index)
 		if !recorder.Record(metrics.Event{Type: metrics.EventAutomationTriggered, SessionID: "finished", AutomationKey: id, EvaluationID: id, Payload: metrics.AutomationTriggeredPayload{Trigger: metrics.Trigger{Kind: "daily"}}}) {
 			t.Fatalf("Record(%s) was not admitted", id)

@@ -184,7 +184,7 @@ func TestConnCloseIsIdempotentAndConcurrent(t *testing.T) {
 	errors := make(chan error, callers)
 	var waitGroup sync.WaitGroup
 	waitGroup.Add(callers)
-	for i := 0; i < callers; i++ {
+	for range callers {
 		go func() {
 			defer waitGroup.Done()
 			errors <- conn.Close()
