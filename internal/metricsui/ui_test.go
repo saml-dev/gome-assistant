@@ -610,8 +610,7 @@ func TestSSEInvalidatesOnlyAfterCommittedRecord(t *testing.T) {
 	server := httptest.NewServer(WithCompression(handler))
 	defer server.Close()
 
-	requestContext, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	requestContext := t.Context()
 	request, err := http.NewRequestWithContext(requestContext, http.MethodGet, server.URL+"/events", nil)
 	if err != nil {
 		t.Fatal(err)
