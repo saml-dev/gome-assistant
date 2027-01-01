@@ -16,9 +16,7 @@ func (app *App) CallAndForget(req services.BaseServiceRequest) error {
 	}
 
 	reqMsg := services.CallServiceMessage{
-		BaseMessage: websocket.BaseMessage{
-			Type: "call_service",
-		},
+		Type:               "call_service",
 		BaseServiceRequest: req,
 	}
 
@@ -62,9 +60,7 @@ func (app *App) Call(
 	//  6. Unmarshal the "result" part of the response into `result`.
 
 	reqMsg := services.CallServiceMessage{
-		BaseMessage: websocket.BaseMessage{
-			Type: "call_service",
-		},
+		Type:               "call_service",
 		BaseServiceRequest: req,
 	}
 
