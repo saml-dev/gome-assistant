@@ -206,7 +206,7 @@ func gunzip(t *testing.T, body []byte) []byte {
 
 func headerContainsToken(header http.Header, name, token string) bool {
 	for _, field := range header.Values(name) {
-		for _, value := range strings.Split(field, ",") {
+		for value := range strings.SplitSeq(field, ",") {
 			if strings.EqualFold(strings.TrimSpace(value), token) {
 				return true
 			}
